@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Chronicler's Manuscript — Birth of a Nation (B1)</title>
+  <!-- Tailwind CSS CDN for responsive layout and spacing -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- DSA-friendly fonts: Atkinson Hyperlegible & Lexend -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#F6F1E4',
+            vellum: '#EFE7D3',
+            ink: '#231F1A',
+            sepia: '#5C4E3C',
+            crimson: '#8B2626',
+            forest: '#2E5A44',
+            gold: '#B48327'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base DSA-friendly typography & low-glare parchment styling */
+    :root {
+      --font-main: 'Atkinson Hyperlegible', 'Lexend', system-ui, sans-serif;
+      --letter-space: 0.02em;
+      --line-height: 1.75;
+    }
+
+    body.dsa-extra {
+      --font-main: 'Lexend', 'Atkinson Hyperlegible', sans-serif;
+      --letter-space: 0.06em;
+      --line-height: 2.05;
+    }
+
+    body.high-contrast-cream {
+      background-color: #FAF6EB !important;
+      color: #14120F !important;
+    }
+
+    body {
+      font-family: var(--font-main);
+      letter-spacing: var(--letter-space);
+      line-height: var(--line-height);
+      background: radial-gradient(circle at top, #FBF8F1 0%, #EFE6D2 100%);
+      color: #231F1A;
+      overflow-x: hidden;
+    }
+
+    .manuscript-card {
+      background: linear-gradient(180deg, #FCF9F2 0%, #F4ECDA 100%);
+      border: 2px solid #C9B99A;
+      box-shadow: 0 10px 28px rgba(45, 34, 20, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+    }
+
+    .relic-slot {
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .relic-slot.unlocked {
+      border-color: #B48327;
+      background: linear-gradient(135deg, #FFFDF7 0%, #F6E7C1 100%);
+      box-shadow: 0 4px 14px rgba(180, 131, 39, 0.22);
+    }
+
+    .option-btn {
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.35s ease forwards;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .manuscript-card { box-shadow: none !important; border: 1px solid #999 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Accessibility & Narrative Bar -->
+  <header class="no-print sticky top-0 z-30 bg-[#EFE7D3]/95 backdrop-blur border-b-2 border-[#C9B99A]">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Inline SVG Quill Emblem -->
+        <div class="w-10 h-10 rounded-xl bg-[#8B2626] text-[#FCF9F2] flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"></path>
+            <line x1="16" y1="8" x2="2" y2="22"></line>
+            <line x1="17.5" y1="15" x2="9" y2="15"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-[#231F1A] leading-tight">The Chronicler's Manuscript</h1>
+          <p class="text-xs sm:text-sm text-[#5C4E3C]">B1 History Quest · Birth of a Nation (900 BC – 1066)</p>
+        </div>
+      </div>
+
+      <!-- DSA & Audio Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="toggleDsaBtn" type="button"
+          class="px-3 py-2 rounded-xl border-2 border-[#5C4E3C] bg-[#FCF9F2] text-xs sm:text-sm font-semibold text-[#231F1A] hover:bg-[#E7DCC4] cursor-pointer"
+          aria-pressed="false">
+          DSA Spacing: OFF
+        </button>
+        <button id="toggleVoiceBtn" type="button"
+          class="px-3 py-2 rounded-xl border-2 border-[#2E5A44] bg-[#FCF9F2] text-xs sm:text-sm font-semibold text-[#2E5A44] hover:bg-[#E2EFE8] cursor-pointer"
+          aria-pressed="true">
+          Read Aloud: ON
+        </button>
+        <button id="openManuscriptBtn" type="button"
+          class="px-3 py-2 rounded-xl bg-[#8B2626] text-[#FCF9F2] text-xs sm:text-sm font-semibold hover:bg-[#6F1D1D] cursor-pointer">
+          Manuscript (<span id="headerRelicCount">0</span>/5)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- Interactive Timeline Strip (Always visible for sequence mastery) -->
+    <section aria-label="Historical Timeline" class="manuscript-card rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-sm sm:text-base font-bold uppercase tracking-wider text-[#5C4E3C]">
+          Chronicle Timeline — Sequence to 1066
+        </h2>
+        <span id="progressLabel" class="text-sm font-bold text-[#8B2626]">Level 1 of 5</span>
+      </div>
+
+      <div id="timelineContainer" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Relics / Manuscript Rewards Dock -->
+    <section aria-label="Unlocked Manuscript Relics" class="manuscript-card rounded-2xl p-4 sm:p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm sm:text-base font-bold uppercase tracking-wider text-[#5C4E3C]">
+          Chronicler's Toolkit (Rewards for Your Manuscript)
+        </h2>
+        <span class="text-xs sm:text-sm text-[#5C4E3C]">Unlock 1 item per level</span>
+      </div>
+      <div id="relicsDock" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Active Stage / Game Area -->
+    <section id="stageContainer" class="manuscript-card rounded-3xl p-5 sm:p-8">
+      <!-- Dynamic content rendered by JS -->
+    </section>
+
+    <!-- Feedback Toast / Message Box (no alert()) -->
+    <div id="feedbackBox" class="hidden rounded-2xl border-2 p-4 sm:p-5 animate-pop" role="status" aria-live="polite">
+      <div class="flex items-start justify-between gap-4">
+        <div class="space-y-1">
+          <p id="feedbackTitle" class="font-bold text-base sm:text-lg"></p>
+          <p id="feedbackText" class="text-sm sm:text-base"></p>
+        </div>
+        <button id="closeFeedbackBtn" type="button"
+          class="px-3 py-1.5 rounded-lg border border-current text-xs font-bold shrink-0 cursor-pointer">
+          OK
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Final Manuscript Modal / Drawer View -->
+  <div id="manuscriptModal" class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="max-w-3xl mx-auto my-6 manuscript-card rounded-3xl p-6 sm:p-8 space-y-6">
+      <div class="flex items-start justify-between gap-4 border-b-2 border-[#C9B99A] pb-4">
+        <div>
+          <p class="text-xs uppercase tracking-widest text-[#8B2626] font-bold">Completed Chronicle</p>
+          <h2 class="text-2xl sm:text-3xl font-bold text-[#231F1A]">The Birth of a Nation (900 BC – 1066)</h2>
+          <p class="text-sm text-[#5C4E3C]">Compiled by: <span id="chroniclerNameDisplay" class="font-bold">Apprentice Chronicler</span></p>
+        </div>
+        <button id="closeManuscriptBtn" type="button"
+          class="no-print px-4 py-2 rounded-xl border-2 border-[#5C4E3C] font-bold text-sm hover:bg-[#E7DCC4] cursor-pointer">
+          Close
+        </button>
+      </div>
+
+      <div id="manuscriptPages" class="space-y-4">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Final Visual Timeline of the 5 Key Dates -->
+      <div id="finalTimelineSection" class="rounded-2xl border-2 border-[#5C4E3C] bg-[#F7F1E3] p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-bold uppercase tracking-wider text-[#8B2626]">
+            Master Timeline — 5 Key Dates to 1066
+          </h3>
+          <span class="text-xs font-semibold text-[#5C4E3C]">Chronological Arc</span>
+        </div>
+        <div id="finalTimelineTrack" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 pt-4 border-t-2 border-[#C9B99A]">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="printManuscriptBtn" type="button"
+            class="px-5 py-2.5 rounded-xl bg-[#2E5A44] text-white font-bold text-sm hover:bg-[#224433] cursor-pointer">
+            Print / Save PDF
+          </button>
+          <button id="downloadTimelineBtn" type="button"
+            class="px-5 py-2.5 rounded-xl bg-[#B48327] text-white font-bold text-sm hover:bg-[#936A1E] cursor-pointer">
+            Download Timeline (PNG)
+          </button>
+        </div>
+        <button id="resetGameBtn" type="button"
+          class="px-5 py-2.5 rounded-xl border-2 border-[#8B2626] text-[#8B2626] font-bold text-sm hover:bg-[#F9EAEA] cursor-pointer">
+          Start New Quest
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Game Data: 5 Levels anchored to the exact dates requested by the user,
+     * grounded strictly in the provided B1 study materials.
+     */
+    const LEVELS = [
+      {
+        id: 0,
+        date: '900 BC',
+        title: 'The Celtic Arrival',
+        subtitle: 'Tribes, Druids & Oral Tradition',
+        relic: {
+          name: 'Celtic Torque',
+          icon: '🪙',
+          role: 'Illuminated Border',
+          desc: 'Frames your manuscript with braided gold-and-bronze motifs.'
+        },
+        sourceSummary: 'A large-scale migration from central/western Europe shaped early Britain and its oral culture.',
+        questions: [
+          {
+            type: 'mcq',
+            prompt: 'Which two main Celtic tribes are explicitly named in your text?',
+            options: [
+              'Britons and Gaels',
+              'Angles and Jutes',
+              'Vandals and Visigoths'
+            ],
+            answer: 0,
+            hint: 'Look at the section "The Celts" in your notes.',
+            explanation: 'The text states that the Celts were divided into two main tribes: the Britons and Gaels.'
+          },
+          {
+            type: 'mcq',
+            prompt: 'What was a druid’s task in preserving Celtic tradition?',
+            options: [
+              'Transmitting myths and legends through long heroic poems',
+              'Writing Latin chronicles in monasteries',
+              'Designing paved military highways'
+            ],
+            answer: 0,
+            hint: 'Think of oral performance rather than Roman architecture.',
+            explanation: 'Druids transmitted myths and legends through long heroic poems.'
+          },
+          {
+            type: 'order',
+            prompt: 'Order these early facts from the text (1 = first, 3 = last):',
+            items: [
+              'Celts arrive from regions around the Rhine (~900 BC)',
+              'Druids transmit myths through heroic poems',
+              'Later invasions reshape Britain up to 1066'
+            ],
+            correctOrder: [0, 1, 2],
+            explanation: 'The text frames history from Celtic arrival around 900 BC through oral tradition and later invasions to 1066.'
+          }
+        ],
+        manuscriptEntry: 'Around 900 BC, Celtic tribes (Britons and Gaels) from the Rhine arrived; hunting and farming sustained them while Druids passed on myths via heroic poems.'
+      },
+      {
+        id: 1,
+        date: '55 BC',
+        title: "Caesar's First Raid",
+        subtitle: 'An Attempted Invasion Meets Resistance',
+        relic: {
+          name: 'Roman Eagle Standard',
+          icon: '🦅',
+          role: 'Chapter Initial (Drop Cap)',
+          desc: 'Draws a bold crimson initial letter to mark the first Roman raid.'
+        },
+        sourceSummary: 'Unlike Celtic migration, Rome’s first move was a military expedition linked to Gaul and island rumors.',
+        questions: [
+          {
+            type: 'mcq',
+            prompt: 'According to scholars in your text, what were the two possible motives behind Caesar’s 55 BC expedition?',
+            options: [
+              'Discouraging British Celts from aiding Gaul, or the island’s legendary treasures',
+              'Spreading Old French and building a cathedral in Kent',
+              'Recalling troops to fight the Vandals'
+            ],
+            answer: 0,
+            hint: 'Check the paragraph under "The Romans".',
+            explanation: 'Scholars suggest Caesar wanted to stop British Celts helping Gaul or was drawn by legendary treasures.'
+          },
+          {
+            type: 'mcq',
+            prompt: 'What was the immediate outcome of Caesar’s 55 BC attempt?',
+            options: [
+              'He failed after meeting strong resistance from local Celtic tribes',
+              'He built Hadrian’s Wall across the north',
+              'He defeated King Harold at Hastings'
+            ],
+            answer: 0,
+            hint: 'Permanent conquest only started decades later.',
+            explanation: 'The Romans met strong local Celtic resistance and failed in 55 BC.'
+          }
+        ],
+        manuscriptEntry: 'In 55 BC, Julius Caesar attempted to conquer Britain—possibly to deter aid to Gaul or seek treasures—but strong Celtic resistance caused failure.'
+      },
+      {
+        id: 2,
+        date: '43–410 AD',
+        title: 'Britannia & Its Decline',
+        subtitle: 'Claudius, Hadrian’s Wall, Innovations & Withdrawal',
+        relic: {
+          name: 'Aqueduct Blueprint',
+          icon: '🏛️',
+          role: 'Marginalia & Map Notes',
+          desc: 'Adds architectural notes on roads, baths, walls, and limits of Latin.'
+        },
+        sourceSummary: 'Four centuries of imperial infrastructure and religion left mixed, non-permanent cultural traces.',
+        questions: [
+          {
+            type: 'mcq',
+            prompt: 'Which detail about Roman Britannia is TRUE according to your text?',
+            options: [
+              'Latin did not replace the Celtic language among the native population',
+              'Rome conquered all of the mountains of Wales and Scotland',
+              'Roman officials continued arriving from 307 onwards'
+            ],
+            answer: 0,
+            hint: 'Compare Britannia with Gaul in the final paragraph on Roman conquest.',
+            explanation: 'Unlike in Gaul, Latin did not spread widely enough to replace Celtic.'
+          },
+          {
+            type: 'mcq',
+            prompt: 'From which year onwards were Roman officials no longer sent to Britannia?',
+            options: [
+              '307',
+              '597',
+              '871'
+            ],
+            answer: 0,
+            hint: 'Look at the "End of Roman Rule" page.',
+            explanation: 'The text states: "From 307 onwards, Roman officials were no longer sent to Britannia."'
+          },
+          {
+            type: 'mcq',
+            prompt: 'Who led the only significant opposition during the early Roman conquest (61 AD)?',
+            options: [
+              'Boudicca, widow of a Celtic chief',
+              'Pope Gregory I',
+              'King Alfred'
+            ],
+            answer: 0,
+            hint: 'Mentioned right after Emperor Claudius.',
+            explanation: 'Boudicca led the uprising in 61 AD.'
+          }
+        ],
+        manuscriptEntry: 'From 43 AD (Claudius; Boudicca’s 61 AD revolt) to 410 AD, Rome built Hadrian’s Wall, roads, and baths, yet Latin did not replace Celtic; troops left in 410.'
+      },
+      {
+        id: 3,
+        date: '450 AD',
+        title: 'Anglo-Saxon Shores',
+        subtitle: 'Germanic Raids, Society, Oral Verse & Alfred',
+        relic: {
+          name: 'Runic Quill',
+          icon: '🪶',
+          role: 'Old English Glosses',
+          desc: 'Transcribes oral heroic poetry—like Beowulf—into written parchment.'
+        },
+        sourceSummary: 'After Rome’s exit, new settlers reshaped social hierarchy, halls, and how stories were kept.',
+        questions: [
+          {
+            type: 'mcq',
+            prompt: 'Which three Germanic tribes make up the term "Anglo-Saxon" in your new page?',
+            options: [
+              'Angles, Saxons, and Jutes',
+              'Britons, Gaels, and Normans',
+              'Vandals, Visigoths, and Franks'
+            ],
+            answer: 0,
+            hint: 'Check the opening line of "The Anglo-Saxon invasions".',
+            explanation: 'The text defines Anglo-Saxon as the Angles, Saxons, and Jutes.'
+          },
+          {
+            type: 'mcq',
+            prompt: 'In Anglo-Saxon society, what were "thanes" and what was the "comitatus"?',
+            options: [
+              'Loyal warriors bound to a leader; warriors grouped under a ruler formed the comitatus',
+              'Christian monks from Rome; the tax paid to the Pope',
+              'Celtic priests; the wall built across northern Britain'
+            ],
+            answer: 0,
+            hint: 'Look at "Anglo-Saxon Society and Culture".',
+            explanation: 'Thanes were warriors bound by loyalty to their leader, receiving land/riches; together under a ruler they formed a comitatus.'
+          },
+          {
+            type: 'mcq',
+            prompt: 'Who entertained guests in the mead-hall, and who recorded oral literature from 597 onwards?',
+            options: [
+              'Scops sang in the mead-hall; Christian monks recorded literature',
+              'Druids sang in the mead-hall; Roman officials recorded literature',
+              'Thanes sang in the mead-hall; Norman scribes recorded literature'
+            ],
+            answer: 0,
+            hint: 'Most Anglo-Saxons could not read or write.',
+            explanation: 'Scops entertained in the mead-hall, while Christian missionaries/monks (from 597) recorded and preserved the literature.'
+          }
+        ],
+        manuscriptEntry: 'Around 450 AD, Angles, Saxons, and Jutes raided and settled, pushing Celts toward Wales, Scotland, and Ireland; scops sang in mead-halls and monks preserved verse.'
+      },
+      {
+        id: 4,
+        date: '1066',
+        title: 'Eve of the Conquest',
+        subtitle: 'Hastings & The Turning Point of the Chronicle',
+        relic: {
+          name: 'Royal Wax Seal',
+          icon: '🛡️',
+          role: 'Colophon & Final Stamp',
+          desc: 'Seals your manuscript at the Battle of Hastings, closing the Old English era.'
+        },
+        sourceSummary: 'A decisive defeat at the end of the pre-Norman arc brought new linguistic and cultural layers.',
+        questions: [
+          {
+            type: 'mcq',
+            prompt: 'Which new language arrived with the Norman Conquest in 1066 according to your notes?',
+            options: [
+              'Old French',
+              'Classical Greek',
+              'High German'
+            ],
+            answer: 0,
+            hint: 'Check "The many faces of British culture".',
+            explanation: 'The text notes that the Norman Conquest brought a new language (Old French) and a new culture.'
+          },
+          {
+            type: 'order',
+            prompt: 'Final Sequence Check — Order these 5 key dates from earliest (1) to latest (5):',
+            items: [
+              '900 BC — Celts arrive',
+              '55 BC — Caesar’s first attempt',
+              '43–410 AD — Roman Britannia & withdrawal',
+              '450 AD — Anglo-Saxon invasions',
+              '1066 — Battle of Hastings'
+            ],
+            correctOrder: [0, 1, 2, 3, 4],
+            explanation: '900 BC → 55 BC → 43–410 AD → 450 AD → 1066 is the exact sequence leading to the Norman Conquest.'
+          }
+        ],
+        manuscriptEntry: 'In 1066, King Harold was defeated by the Normans at Hastings, introducing Old French and closing the pre-Norman chronicle.'
+      }
+    ];
+
+    // Persistent State
+    const STORAGE_KEY = 'chronicler_b1_state_v1';
+
+    let state = {
+      chroniclerName: 'Apprentice Chronicler',
+      currentLevel: 0,
+      questionIndex: 0,
+      unlockedRelics: [false, false, false, false, false],
+      completedLevels: [false, false, false, false, false],
+      score: 0,
+      dsaExtra: false,
+      voiceEnabled: true,
+      orderSelection: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (err) {
+        console.warn('Could not load saved state:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Could not save state:', err);
+      }
+    }
+
+    function speakText(text) {
+      if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-GB';
+        utterance.rate = 0.92;
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        console.warn('Speech synthesis error:', err);
+      }
+    }
+
+    function showFeedback(title, text, variant = 'info') {
+      const box = document.getElementById('feedbackBox');
+      const titleEl = document.getElementById('feedbackTitle');
+      const textEl = document.getElementById('feedbackText');
+
+      box.className = 'rounded-2xl border-2 p-4 sm:p-5 animate-pop ';
+      if (variant === 'success') {
+        box.className += 'bg-[#EAF5EE] border-[#2E5A44] text-[#1D3B2C]';
+      } else if (variant === 'error') {
+        box.className += 'bg-[#FBEAEA] border-[#8B2626] text-[#5E1616]';
+      } else {
+        box.className += 'bg-[#FDF6E4] border-[#B48327] text-[#4A350B]';
+      }
+
+      titleEl.textContent = title;
+      textEl.textContent = text;
+      box.classList.remove('hidden');
+    }
+
+    function hideFeedback() {
+      document.getElementById('feedbackBox').classList.add('hidden');
+    }
+
+    function renderTimeline() {
+      const container = document.getElementById('timelineContainer');
+      container.innerHTML = '';
+
+      LEVELS.forEach((lvl, idx) => {
+        const isCurrent = idx === state.currentLevel;
+        const isDone = state.completedLevels[idx];
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `text-left p-3 rounded-xl border-2 transition cursor-pointer ${
+          isCurrent
+            ? 'border-[#8B2626] bg-[#FFF8F6] shadow-sm'
+            : isDone
+            ? 'border-[#2E5A44] bg-[#EEF6F1]'
+            : 'border-[#C9B99A] bg-[#FCF9F2] opacity-85 hover:opacity-100'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs sm:text-sm font-bold text-[#8B2626]">${lvl.date}</span>
+            <span class="text-xs font-bold">${isDone ? '✓' : isCurrent ? '●' : ''}</span>
+          </div>
+          <div class="text-xs sm:text-sm font-semibold text-[#231F1A] truncate mt-0.5">${lvl.title}</div>
+        `;
+        btn.addEventListener('click', () => {
+          state.currentLevel = idx;
+          state.questionIndex = 0;
+          state.orderSelection = [];
+          saveState();
+          hideFeedback();
+          renderAll();
+        });
+        container.appendChild(btn);
+      });
+
+      const unlockedCount = state.unlockedRelics.filter(Boolean).length;
+      document.getElementById('headerRelicCount').textContent = unlockedCount;
+      document.getElementById('progressLabel').textContent =
+        `Level ${state.currentLevel + 1} of 5 · Relics ${unlockedCount}/5 · Score ${state.score}`;
+    }
+
+    function renderRelicsDock() {
+      const dock = document.getElementById('relicsDock');
+      dock.innerHTML = '';
+
+      LEVELS.forEach((lvl, idx) => {
+        const unlocked = state.unlockedRelics[idx];
+        const card = document.createElement('div');
+        card.className = `relic-slot rounded-xl border-2 p-3 text-center ${
+          unlocked ? 'unlocked' : 'border-dashed border-[#C9B99A] bg-[#F5EFE2]/70 opacity-75'
+        }`;
+        card.innerHTML = `
+          <div class="text-2xl mb-1">${unlocked ? lvl.relic.icon : '🔒'}</div>
+          <div class="text-xs font-bold text-[#231F1A]">${unlocked ? lvl.relic.name : 'Locked Relic'}</div>
+          <div class="text-[11px] text-[#5C4E3C] mt-0.5">${unlocked ? lvl.relic.role : lvl.date}</div>
+        `;
+        dock.appendChild(card);
+      });
+    }
+
+    function renderStage() {
+      const stage = document.getElementById('stageContainer');
+      const level = LEVELS[state.currentLevel];
+      const q = level.questions[state.questionIndex];
+
+      // Name input only on Level 0 Q0 if still default
+      const nameBoxHtml = state.currentLevel === 0 && state.questionIndex === 0
+        ? `<div class="mb-5 flex flex-wrap items-center gap-2 bg-[#EFE7D3]/70 p-3 rounded-xl border border-[#C9B99A]">
+             <label for="chroniclerInput" class="text-sm font-bold text-[#5C4E3C]">Your Chronicler Name:</label>
+             <input id="chroniclerInput" type="text" value="${escapeHtml(state.chroniclerName)}"
+               class="px-3 py-1.5 rounded-lg border border-[#B8A582] bg-white text-sm font-semibold text-[#231F1A]" />
+           </div>`
+        : '';
+
+      let questionHtml = '';
+      if (q.type === 'mcq') {
+        questionHtml = `
+          <div class="space-y-3">
+            ${q.options.map((opt, i) => `
+              <button type="button" data-opt="${i}"
+                class="option-btn w-full text-left p-4 rounded-2xl border-2 border-[#C9B99A] bg-white hover:border-[#8B2626] hover:bg-[#FFF9F7] text-sm sm:text-base font-semibold text-[#231F1A] cursor-pointer flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-[#EFE7D3] text-[#5C4E3C] font-bold flex items-center justify-center shrink-0">
+                  ${String.fromCharCode(65 + i)}
+                </span>
+                <span>${escapeHtml(opt)}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (q.type === 'order') {
+        const remaining = q.items
+          .map((text, idx) => ({ text, idx }))
+          .filter(item => !state.orderSelection.includes(item.idx));
+
+        questionHtml = `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-[#EFE7D3]/75 border border-[#C9B99A]">
+              <p class="text-xs font-bold uppercase tracking-wider text-[#5C4E3C] mb-2">Your Ordered Sequence:</p>
+              <div id="selectedOrderList" class="space-y-2 min-h-[48px]">
+                ${
+                  state.orderSelection.length === 0
+                    ? '<p class="text-sm text-[#5C4E3C] italic">Tap items below in chronological order...</p>'
+                    : state.orderSelection.map((itemIdx, pos) => `
+                        <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-[#2E5A44] text-sm font-semibold">
+                          <span><strong class="text-[#2E5A44] mr-2">${pos + 1}.</strong>${escapeHtml(q.items[itemIdx])}</span>
+                          <button type="button" data-remove-order="${itemIdx}" class="text-xs text-[#8B2626] font-bold px-2 cursor-pointer">Remove</button>
+                        </div>
+                      `).join('')
+                }
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <p class="text-xs font-bold uppercase tracking-wider text-[#5C4E3C]">Available Events:</p>
+              ${remaining.map(item => `
+                <button type="button" data-add-order="${item.idx}"
+                  class="option-btn w-full text-left p-3.5 rounded-xl border-2 border-[#C9B99A] bg-white hover:border-[#8B2626] text-sm font-semibold cursor-pointer">
+                  ${escapeHtml(item.text)}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+              <button id="checkOrderBtn" type="button"
+                class="px-5 py-2.5 rounded-xl bg-[#8B2626] text-white font-bold text-sm hover:bg-[#6F1D1D] disabled:opacity-40 cursor-pointer"
+                ${state.orderSelection.length !== q.items.length ? 'disabled' : ''}>
+                Verify Sequence
+              </button>
+              <button id="clearOrderBtn" type="button"
+                class="px-4 py-2.5 rounded-xl border-2 border-[#5C4E3C] text-[#5C4E3C] font-bold text-sm hover:bg-[#EFE7D3] cursor-pointer">
+                Reset Order
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      stage.innerHTML = `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#D9CCB2] pb-4">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-[#8B2626] text-[#FCF9F2] text-xs font-bold uppercase tracking-wider">
+                Level ${level.id + 1} · ${level.date}
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-bold text-[#231F1A] mt-2">${escapeHtml(level.title)}</h2>
+              <p class="text-sm text-[#5C4E3C]">${escapeHtml(level.subtitle)}</p>
+            </div>
+            <button id="listenSourceBtn" type="button"
+              class="px-4 py-2.5 rounded-xl border-2 border-[#2E5A44] bg-white text-[#2E5A44] text-sm font-bold hover:bg-[#EEF6F1] cursor-pointer">
+              🔊 Listen to Notes
+            </button>
+          </div>
+
+          ${nameBoxHtml}
+
+          <!-- Study Note Box -->
+          <div class="rounded-2xl bg-[#EFE7D3]/65 border-l-4 border-[#B48327] p-4">
+            <p class="text-xs font-bold uppercase tracking-wider text-[#5C4E3C] mb-1">Chronicler's Reference Note</p>
+            <p class="text-sm sm:text-base text-[#231F1A]">${escapeHtml(level.sourceSummary)}</p>
+          </div>
+
+          <!-- Question -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#8B2626]">
+                Challenge ${state.questionIndex + 1} of ${level.questions.length}
+              </span>
+              ${q.hint ? `<button id="hintBtn" type="button" class="text-xs font-bold text-[#5C4E3C] underline cursor-pointer">Need a hint?</button>` : ''}
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-[#231F1A]">${escapeHtml(q.prompt)}</h3>
+            ${questionHtml}
+          </div>
+        </div>
+      `;
+
+      // Bind listeners
+      const nameInput = document.getElementById('chroniclerInput');
+      if (nameInput) {
+        nameInput.addEventListener('input', (e) => {
+          state.chroniclerName = e.target.value.trim() || 'Apprentice Chronicler';
+          saveState();
+        });
+      }
+
+      const listenBtn = document.getElementById('listenSourceBtn');
+      if (listenBtn) {
+        listenBtn.addEventListener('click', () => speakText(`${level.title}. ${level.sourceSummary}`));
+      }
+
+      const hintBtn = document.getElementById('hintBtn');
+      if (hintBtn && q.hint) {
+        hintBtn.addEventListener('click', () => showFeedback('Hint', q.hint, 'info'));
+      }
+
+      stage.querySelectorAll('[data-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chosen = Number(btn.getAttribute('data-opt'));
+          handleAnswer(chosen === q.answer, q.explanation);
+        });
+      });
+
+      stage.querySelectorAll('[data-add-order]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-add-order'));
+          if (!state.orderSelection.includes(idx)) {
+            state.orderSelection.push(idx);
+            renderStage();
+          }
+        });
+      });
+
+      stage.querySelectorAll('[data-remove-order]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-remove-order'));
+          state.orderSelection = state.orderSelection.filter(x => x !== idx);
+          renderStage();
+        });
+      });
+
+      const clearOrderBtn = document.getElementById('clearOrderBtn');
+      if (clearOrderBtn) {
+        clearOrderBtn.addEventListener('click', () => {
+          state.orderSelection = [];
+          renderStage();
+        });
+      }
+
+      const checkOrderBtn = document.getElementById('checkOrderBtn');
+      if (checkOrderBtn) {
+        checkOrderBtn.addEventListener('click', () => {
+          const isCorrect =
+            state.orderSelection.length === q.correctOrder.length &&
+            state.orderSelection.every((val, i) => val === q.correctOrder[i]);
+          handleAnswer(isCorrect, q.explanation);
+        });
+      }
+    }
+
+    function handleAnswer(isCorrect, explanation) {
+      const level = LEVELS[state.currentLevel];
+
+      if (!isCorrect) {
+        showFeedback('Not quite — check the note!', explanation, 'error');
+        return;
+      }
+
+      state.score += 20;
+      state.orderSelection = [];
+
+      if (state.questionIndex + 1 < level.questions.length) {
+        state.questionIndex += 1;
+        saveState();
+        showFeedback('Correct!', explanation, 'success');
+        renderAll();
+      } else {
+        // Level complete -> unlock relic!
+        state.completedLevels[state.currentLevel] = true;
+        const firstUnlock = !state.unlockedRelics[state.currentLevel];
+        state.unlockedRelics[state.currentLevel] = true;
+        if (firstUnlock) state.score += 50;
+
+        saveState();
+        showFeedback(
+          `Level Unlocked: ${level.relic.icon} ${level.relic.name}!`,
+          `${explanation} You added "${level.relic.name}" (${level.relic.role}) to your manuscript.`,
+          'success'
+        );
+
+        if (state.currentLevel + 1 < LEVELS.length) {
+          state.currentLevel += 1;
+          state.questionIndex = 0;
+          saveState();
+          renderAll();
+        } else {
+          renderAll();
+          renderManuscriptModal();
+          document.getElementById('manuscriptModal').classList.remove('hidden');
+        }
+      }
+    }
+
+    function renderManuscriptModal() {
+      document.getElementById('chroniclerNameDisplay').textContent = state.chroniclerName;
+      const pages = document.getElementById('manuscriptPages');
+      pages.innerHTML = '';
+
+      LEVELS.forEach((lvl, idx) => {
+        const unlocked = state.unlockedRelics[idx];
+        const entry = document.createElement('article');
+        entry.className = `rounded-2xl border-2 p-4 sm:p-5 ${
+          unlocked ? 'border-[#B48327] bg-[#FFFDF8]' : 'border-dashed border-[#C9B99A] bg-[#F3ECE0] opacity-70'
+        }`;
+        entry.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h3 class="font-bold text-lg text-[#8B2626]">${lvl.date} — ${lvl.title}</h3>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#EFE7D3] text-[#5C4E3C]">
+              ${unlocked ? `${lvl.relic.icon} ${lvl.relic.name}` : '🔒 Pending'}
+            </span>
+          </div>
+          <p class="text-sm sm:text-base text-[#231F1A]">
+            ${unlocked ? lvl.manuscriptEntry : 'Complete this level to ink this page of your chronicle.'}
+          </p>
+        `;
+        pages.appendChild(entry);
+      });
+
+      // Render the 5-key-date Master Timeline inside the final manuscript view
+      const track = document.getElementById('finalTimelineTrack');
+      track.innerHTML = '';
+
+      LEVELS.forEach((lvl, idx) => {
+        const unlocked = state.unlockedRelics[idx];
+        const node = document.createElement('div');
+        node.className = `rounded-xl border-2 p-3 flex flex-col justify-between ${
+          unlocked
+            ? 'border-[#2E5A44] bg-white'
+            : 'border-dashed border-[#C9B99A] bg-[#EFE7D3]/60 opacity-75'
+        }`;
+        node.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold text-[#8B2626]">${idx + 1}. ${lvl.date}</span>
+              <span class="text-sm">${unlocked ? lvl.relic.icon : '🔒'}</span>
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-[#231F1A] mt-1">${lvl.title}</div>
+          </div>
+          <div class="text-[11px] text-[#5C4E3C] mt-2">
+            ${unlocked ? 'Recorded in chronicle' : 'Not yet completed'}
+          </div>
+        `;
+        track.appendChild(node);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * Generates and downloads a clean PNG image of the 5-key-date timeline
+     * using an offscreen HTML5 Canvas so it works reliably inside iframes.
+     */
+    function downloadTimelinePng() {
+      try {
+        const width = 1400;
+        const height = 520;
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+
+        // Background parchment
+        const grad = ctx.createLinearGradient(0, 0, 0, height);
+        grad.addColorStop(0, '#FCF9F2');
+        grad.addColorStop(1, '#EFE5CE');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Outer border
+        ctx.strokeStyle = '#B48327';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(24, 24, width - 48, height - 48);
+
+        // Title & subtitle
+        ctx.fillStyle = '#8B2626';
+        ctx.font = 'bold 34px "Atkinson Hyperlegible", "Lexend", sans-serif';
+        ctx.fillText('THE BIRTH OF A NATION — MASTER TIMELINE (900 BC – 1066)', 60, 86);
+
+        ctx.fillStyle = '#5C4E3C';
+        ctx.font = '20px "Atkinson Hyperlegible", "Lexend", sans-serif';
+        ctx.fillText(`Chronicler: ${state.chroniclerName}   |   Score: ${state.score}`, 60, 124);
+
+        // Connecting timeline axis
+        const axisY = 230;
+        ctx.strokeStyle = '#8B2626';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(120, axisY);
+        ctx.lineTo(width - 120, axisY);
+        ctx.stroke();
+
+        // Draw the 5 key milestones
+        const colWidth = 220;
+        const gap = 25;
+        const startX = 75;
+
+        LEVELS.forEach((lvl, idx) => {
+          const x = startX + idx * (colWidth + gap);
+          const unlocked = state.unlockedRelics[idx];
+
+          // Node dot on axis
+          ctx.fillStyle = unlocked ? '#2E5A44' : '#B8A582';
+          ctx.beginPath();
+          ctx.arc(x + colWidth / 2, axisY, 14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#FCF9F2';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // Card below axis
+          const cardY = 265;
+          const cardH = 185;
+          ctx.fillStyle = unlocked ? '#FFFFFF' : '#F3ECE0';
+          ctx.strokeStyle = unlocked ? '#2E5A44' : '#C9B99A';
+          ctx.lineWidth = 3;
+          ctx.fillRect(x, cardY, colWidth, cardH);
+          ctx.strokeRect(x, cardY, colWidth, cardH);
+
+          // Date
+          ctx.fillStyle = '#8B2626';
+          ctx.font = 'bold 24px "Atkinson Hyperlegible", "Lexend", sans-serif';
+          ctx.fillText(`${idx + 1}. ${lvl.date}`, x + 16, cardY + 40);
+
+          // Title (wrapped to 2 lines)
+          ctx.fillStyle = '#231F1A';
+          ctx.font = 'bold 19px "Atkinson Hyperlegible", "Lexend", sans-serif';
+          const words = lvl.title.split(' ');
+          let line1 = '';
+          let line2 = '';
+          words.forEach(w => {
+            if ((line1 + ' ' + w).trim().length <= 20) {
+              line1 = (line1 + ' ' + w).trim();
+            } else {
+              line2 = (line2 + ' ' + w).trim();
+            }
+          });
+          ctx.fillText(line1, x + 16, cardY + 76);
+          if (line2) ctx.fillText(line2, x + 16, cardY + 102);
+
+          // Status / Relic
+          ctx.fillStyle = '#5C4E3C';
+          ctx.font = '16px "Atkinson Hyperlegible", "Lexend", sans-serif';
+          ctx.fillText(
+            unlocked ? `Relic: ${lvl.relic.name}` : 'Status: Pending',
+            x + 16,
+            cardY + 152
+          );
+        });
+
+        const dataUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = 'birth-of-a-nation-timeline-900bc-1066.png';
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        showFeedback(
+          'Timeline Downloaded!',
+          'Your PNG timeline (900 BC – 1066) has been saved.',
+          'success'
+        );
+      } catch (err) {
+        console.warn('Timeline PNG export failed:', err);
+        showFeedback(
+          'Export Unavailable',
+          'Could not generate the PNG automatically. Use "Print / Save PDF" instead.',
+          'error'
+        );
+      }
+    }
+
+    function renderAll() {
+      renderTimeline();
+      renderRelicsDock();
+      renderStage();
+    }
+
+    // Global Controls
+    document.getElementById('toggleDsaBtn').addEventListener('click', (e) => {
+      state.dsaExtra = !state.dsaExtra;
+      document.body.classList.toggle('dsa-extra', state.dsaExtra);
+      e.currentTarget.textContent = `DSA Spacing: ${state.dsaExtra ? 'ON' : 'OFF'}`;
+      e.currentTarget.setAttribute('aria-pressed', String(state.dsaExtra));
+      saveState();
+    });
+
+    document.getElementById('toggleVoiceBtn').addEventListener('click', (e) => {
+      state.voiceEnabled = !state.voiceEnabled;
+      e.currentTarget.textContent = `Read Aloud: ${state.voiceEnabled ? 'ON' : 'OFF'}`;
+      e.currentTarget.setAttribute('aria-pressed', String(state.voiceEnabled));
+      saveState();
+    });
+
+    document.getElementById('openManuscriptBtn').addEventListener('click', () => {
+      renderManuscriptModal();
+      document.getElementById('manuscriptModal').classList.remove('hidden');
+    });
+
+    document.getElementById('closeManuscriptBtn').addEventListener('click', () => {
+      document.getElementById('manuscriptModal').classList.add('hidden');
+    });
+
+    document.getElementById('printManuscriptBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    document.getElementById('downloadTimelineBtn').addEventListener('click', () => {
+      downloadTimelinePng();
+    });
+
+    document.getElementById('resetGameBtn').addEventListener('click', () => {
+      state = {
+        chroniclerName: state.chroniclerName,
+        currentLevel: 0,
+        questionIndex: 0,
+        unlockedRelics: [false, false, false, false, false],
+        completedLevels: [false, false, false, false, false],
+        score: 0,
+        dsaExtra: state.dsaExtra,
+        voiceEnabled: state.voiceEnabled,
+        orderSelection: []
+      };
+      saveState();
+      hideFeedback();
+      document.getElementById('manuscriptModal').classList.add('hidden');
+      renderAll();
+    });
+
+    document.getElementById('closeFeedbackBtn').addEventListener('click', hideFeedback);
+
+    // Boot
+    loadState();
+    document.body.classList.toggle('dsa-extra', state.dsaExtra);
+    document.getElementById('toggleDsaBtn').textContent = `DSA Spacing: ${state.dsaExtra ? 'ON' : 'OFF'}`;
+    document.getElementById('toggleVoiceBtn').textContent = `Read Aloud: ${state.voiceEnabled ? 'ON' : 'OFF'}`;
+    renderAll();
+  </script>
+</body>
+</html>
